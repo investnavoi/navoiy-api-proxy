@@ -57,6 +57,14 @@ test('bir nechta manzil va qo\'shimcha sarlavha o\'tmaydi', () => {
   assert.equal(mail.from.address, 'm@x.uz');
 });
 
+test('javob xati suhbat belgisi bilan ketadi, noto\'g\'ri belgi tashlanadi', () => {
+  const base = { to: 'a@b.com', subject: 'Re: S', text: 'T' };
+  const { mail } = buildMail({ ...base, inReplyTo: '<2@x>', references: ['<1@x>', '<2@x>', 'yomon\r\nBcc: z@z.com'] }, 'm@x.uz');
+  assert.equal(mail.inReplyTo, '<2@x>');
+  assert.deepEqual(mail.references, ['<1@x>', '<2@x>']);
+  assert.equal(buildMail({ ...base, inReplyTo: 'INBOX:5' }, 'm@x.uz').mail.inReplyTo, undefined);
+});
+
 test('matndagi HTML oddiy yozuv bo\'lib qoladi', () => {
   const { mail } = buildMail({ to: 'a@b.com', subject: 'S', text: 'Bir <b>\r\nIkki' }, 'm@x.uz');
   assert.match(mail.html, /Bir &lt;b&gt;<br>Ikki/);

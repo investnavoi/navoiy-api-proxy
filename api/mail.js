@@ -73,10 +73,10 @@ export default async function handler(req, res) {
 
     const { mail, error } = buildMail(body, auth.user);
     if (error) return res.status(400).json({ ok: false, error });
-    const raw = (await createTransport({ streamTransport: true, buffer: true, newline: 'windows' }).sendMail(mail)).message;
+    const { message: raw, messageId } = await createTransport({ streamTransport: true, buffer: true, newline: 'windows' }).sendMail(mail);
     await transport.sendMail({ envelope: { from: auth.user, to: mail.to.address }, raw });
     const isCopySaved = await saveSentCopy(auth, raw);
-    return res.status(200).json({ ok: true, from: auth.user, isCopySaved });
+    return res.status(200).json({ ok: true, from: auth.user, id: messageId, isCopySaved });
   } catch (e) {
     console.error('[mail]', e.code || '', e.message);
     return res.status(e.authenticationFailed || e.code === 'EAUTH' ? 503 : 502).json({ ok: false, error: describeMailError(e) });

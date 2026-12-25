@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Readable } from 'node:stream';
-import { makeSenderFilter, isAutoReply, readStructure, htmlToText, dropQuoted, readReplies } from '../lib/mail-replies.js';
+import { makeSenderFilter, isAutoReply, readReferences, readStructure, htmlToText, dropQuoted, readReplies } from '../lib/mail-replies.js';
 
 const BOX = 'sh@investnavoi.uz';
 
@@ -17,6 +17,11 @@ test('avtomatik javob ajratiladi', () => {
   assert.equal(isAutoReply('Auto-Submitted: no\r\n', 'Re: Navoi'), false);
   assert.equal(isAutoReply('', 'Out of Office: Re: Navoi'), true);
   assert.equal(isAutoReply(Buffer.from(''), 'Re: Marble project'), false);
+});
+
+test('suhbat belgilari o\'qiladi', () => {
+  assert.deepEqual(readReferences('Precedence: x\r\nReferences: <1@a>\r\n <2@b>\r\n'), ['<1@a>', '<2@b>']);
+  assert.deepEqual(readReferences(''), []);
 });
 
 test('eski xat takrori olib tashlanadi, orasiga yozilgan javob qoladi', () => {
