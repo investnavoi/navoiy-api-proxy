@@ -7,6 +7,6 @@
     "telegram": "^2.26.16"
   },
   "scripts": {
-    "test": "node --test tests/mail.test.mjs"
+    "test": "node --test tests/mail.test.mjs tests/replies.test.mjs"
   }
 }
