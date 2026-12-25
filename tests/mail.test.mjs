@@ -66,6 +66,11 @@ test('bo\'sh xat va katta fayl rad etiladi', () => {
   const base = { to: 'a@b.com', subject: 'S', text: 'T' };
   assert.ok(buildMail({ ...base, subject: ' ' }, 'm@x.uz').error);
   assert.ok(buildMail({ ...base, text: ' ' }, 'm@x.uz').error);
-  assert.match(buildMail({ ...base, file: { name: 'a.pdf', base64: 'A'.repeat(4.2 * 1024 * 1024) } }, 'm@x.uz').error, /3 MB/);
-  assert.equal(buildMail({ ...base, file: { name: 'a.pdf', base64: 'QUJD' } }, 'm@x.uz').mail.attachments[0].content.toString(), 'ABC');
+  assert.match(buildMail({ ...base, files: [1, 2].map((n) => ({ name: n + '.pdf', base64: 'A'.repeat(2.2 * 1000 * 1000) })) }, 'm@x.uz').error, /3 MB/);
+  assert.ok(buildMail({ ...base, files: [{ name: 'a.pdf', base64: '' }] }, 'm@x.uz').error);
+  assert.ok(buildMail({ ...base, files: Array(11).fill({ name: 'a', base64: 'QUJD' }) }, 'm@x.uz').error);
+  assert.ok(buildMail({ ...base, files: 'a.pdf' }, 'm@x.uz').error);
+  assert.equal(buildMail(base, 'm@x.uz').mail.attachments.length, 0);
+  const { mail } = buildMail({ ...base, files: [{ name: 'a.pdf', base64: 'QUJD' }, { name: '../b.docx', base64: 'REVG' }] }, 'm@x.uz');
+  assert.deepEqual(mail.attachments.map((f) => f.filename + ':' + f.content), ['a.pdf:ABC', '.._b.docx:DEF']);
 });
