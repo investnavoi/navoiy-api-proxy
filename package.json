@@ -2,6 +2,11 @@
   "name": "navoiy-api-proxy",
   "version": "1.0.0",
   "dependencies": {
+    "imapflow": "^2.15.2",
+    "nodemailer": "^11.1.0",
     "telegram": "^2.26.16"
+  },
+  "scripts": {
+    "test": "node --test tests/mail.test.mjs"
   }
 }
